@@ -239,7 +239,7 @@
 <div class="wrapper">
     <div class="menuHead">
         <div class="header-top">
-            <h2><a href="#">TERPER</a></h2>
+            <h2><a href="#"><img src="./media/logo_bw.png" alt="TERPER" style="height: 36px; display: block; margin-left: -8.5px;" /></a></h2>
             <div class="header-taglines">
                 <div>Art installations | Theatrical performances | Poetry</div>
                 <!-- <div>Distorted bass | Broken textures | Ethereal melodies</div> -->
@@ -256,6 +256,20 @@
     </div>
 
     <div id="boxes">
+        <div class="box">
+            <a href="./mycelium-parlour-1">
+                <img src="./media/mycelium_parlour_1.jpg" alt="Mycelium Parlour" style="aspect-ratio: 1 / 1; object-fit: cover; object-position: top;" />
+                <div class="box-caption">Mycelium Parlour, NEST Festival</div>
+            </a>
+        </div>
+
+        <div class="box">
+            <a href="./terper-live-3">
+                <img src="./media/terper_live_202605-3.jpg" alt="Terper Live" style="aspect-ratio: 1 / 1; object-fit: cover; object-position: top;" />
+                <div class="box-caption">Terper (Live), Sala Taro</div>
+            </a>
+        </div>
+
         <div class="box">
             <a href="./terper-live-2">
                 <img src="./media/terper_live_202603-3.jpg" alt="Terper Live" style="aspect-ratio: 1 / 1; object-fit: cover; object-position: top;" />
@@ -396,6 +410,27 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
+// Save homepage scroll position before navigating away (so any return path restores it)
+document.addEventListener('click', function(e) {
+    const link = e.target.closest('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('mailto:')) return;
+    try {
+        if (new URL(link.href).origin === location.origin) {
+            sessionStorage.setItem('homepageScroll', window.scrollY);
+        }
+    } catch (err) {}
+});
+
+// Restore on (re)load — also handles bfcache restores via pageshow
+window.addEventListener('pageshow', function() {
+    const saved = sessionStorage.getItem('homepageScroll');
+    if (saved !== null) {
+        window.scrollTo(0, parseInt(saved, 10));
+    }
+});
+
 $(document).ready(function() {
     // Smooth scrolling
     $('a[href^="#"]').on('click', function(e) {
