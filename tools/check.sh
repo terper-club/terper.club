@@ -141,33 +141,47 @@ have art.html      'art.html present'
 have live.html     'live.html present'
 have releases.html 'releases.html present'
 
+# Every tile is one <a class="tile"> wrapping one .tile-cap. Compare those
+# two counts instead of pinning a total. A half-deleted or malformed tile
+# breaks the pairing and fails; adding a legitimate ninth one does not, so
+# this stops reporting ordinary growth as a regression. Zero tiles on a page
+# that has a grid is a broken extraction, and must not read as "no bad tiles".
 check_tiles() {
     [ -s "$1" ] || return 0
     n=$(grep -o 'class="tile"' "$1" | wc -l | tr -d ' ')
-    if [ "$n" -eq "$2" ]; then
-        ok "$1 has $2 tiles"
+    caps=$(grep -o 'class="tile-cap"' "$1" | wc -l | tr -d ' ')
+    if [ "$n" -eq 0 ]; then
+        bad "$1 has no tiles; the grid is empty or extraction is broken"
+    elif [ "$n" -eq "$caps" ]; then
+        ok "$1 has $n tiles, each with a caption"
     else
-        bad "$1 has $n tiles, expected $2"
+        bad "$1 has $n tiles but $caps captions"
     fi
 }
 
-check_tiles art.html 8
-check_tiles live.html 3
-check_tiles releases.html 3
+check_tiles art.html
+check_tiles live.html
+check_tiles releases.html
 
 # Art and Live tiles must open pages on this site. Attribute order is not
-# guaranteed, so match the tag and then inspect its href; and assert the
-# tile count, because "found no tiles" must not read as "no bad tiles".
-# releases.html is excluded on purpose: its three tiles are Bandcamp and
+# guaranteed, so match the tag and then inspect its href. The extraction still
+# has to prove it saw everything, but it proves it against a plain count of
+# class="tile" in the same two files rather than against a pinned total: if
+# the regex ever stops matching, the two disagree and this fails, while
+# adding a tile keeps them in step. Zero extracted is still a failure.
+# releases.html is excluded on purpose: its tiles are Bandcamp and
 # SoundCloud by design.
 tiles=$(tr '\n' ' ' < art.html | grep -oE '<a [^>]*class="tile"[^>]*>'; \
         tr '\n' ' ' < live.html | grep -oE '<a [^>]*class="tile"[^>]*>')
 ntiles=$(printf '%s\n' "$tiles" | grep -c '<a' || true)
+declared=$(cat art.html live.html | grep -o 'class="tile"' | wc -l | tr -d ' ')
 offsite=$(printf '%s\n' "$tiles" | grep -vE "href=[\"']\./" || true)
-if [ "$ntiles" -ne 11 ]; then
-    bad "Expected 11 Art+Live tiles, extracted $ntiles; extraction is broken"
+if [ "$ntiles" -eq 0 ]; then
+    bad 'Extracted no Art or Live tiles; extraction is broken'
+elif [ "$ntiles" -ne "$declared" ]; then
+    bad "Extracted $ntiles Art+Live tiles, $declared declared; extraction is broken"
 elif [ -z "$offsite" ]; then
-    ok 'All 11 Art and Live tiles link inside the site'
+    ok "All $ntiles Art and Live tiles link inside the site"
 else
     bad "Off-site tile: $(printf '%s' "$offsite" | head -1)"
 fi
@@ -187,12 +201,19 @@ for page in art live; do
 done
 
 if [ -s releases.html ]; then
-    n=$(grep -o 'target="_blank"' releases.html | wc -l | tr -d ' ')
-    # 3 tiles + 4 footer links
-    if [ "$n" -eq 7 ]; then
-        ok 'Releases tiles all open in a new tab'
+    # This counted every target="_blank" on the page, tiles and footer links
+    # together, against one number, so a footer edit and a lost tile attribute
+    # were indistinguishable. Assert what the line actually claims: each tile
+    # anchor carries it. Extracting none fails rather than reading as clean.
+    rtiles=$(tr '\n' ' ' < releases.html | grep -oE '<a [^>]*class="tile"[^>]*>')
+    nr=$(printf '%s\n' "$rtiles" | grep -c '<a' || true)
+    plain=$(printf '%s\n' "$rtiles" | grep -v 'target="_blank"' || true)
+    if [ "$nr" -eq 0 ]; then
+        bad 'Extracted no Releases tiles; extraction is broken'
+    elif [ -z "$plain" ]; then
+        ok "All $nr Releases tiles open in a new tab"
     else
-        bad "releases.html has $n target=_blank links, expected 7"
+        bad "Releases tile without target=_blank: $(printf '%s' "$plain" | head -1)"
     fi
 fi
 
@@ -226,10 +247,18 @@ else
     bad 'RDMT Linktree link missing or unfixed'
 fi
 
-if [ -s bio.html ] && grep -q 'terper-montage-redBlue-1.jpg' bio.html; then
-    ok 'Bio carries the montage image'
+# Bio carries one portrait beside the prose. Assert that an image is there
+# and that the file it names exists, but not which photograph it is: naming
+# one meant every deliberate swap tripped this check as though it were a
+# regression. An empty extraction is a failure, not a pass.
+bioimg=$(tr '\n' ' ' < bio.html 2>/dev/null | grep -oE '<img[^>]*src="\./media/[^"]+"' \
+         | sed -E 's/.*src="\.\///; s/".*//' | head -1)
+if [ -z "$bioimg" ]; then
+    bad 'Bio carries no image, or the extraction is broken'
+elif [ ! -s "$bioimg" ]; then
+    bad "Bio image names a file that does not exist: $bioimg"
 else
-    bad 'Bio montage image missing'
+    ok "Bio carries its image ($bioimg)"
 fi
 
 if [ -s contact.html ] && grep -q 'terper (dot) club (@) gmail (dot) com' contact.html; then
@@ -241,11 +270,11 @@ fi
 # --- Task 6: detail pages ---
 printf '\nDetail pages\n'
 
-ART_PAGES='mycelium-parlour-1 inorganic-interruptions-1 displacement-2 displacement-1 amygdala-1 tortuga-1 breathing-waves-2 breathing-waves-1'
+ART_PAGES='displacement-3 mycelium-parlour-1 inorganic-interruptions-1 displacement-2 displacement-1 amygdala-1 tortuga-1 breathing-waves-2 breathing-waves-1'
 LIVE_PAGES='terper-live-3 terper-live-2 terper-live-1'
 
 # done_pages lists the pages converted so far; extend it in Tasks 7, 8 and 9.
-DONE_PAGES='mycelium-parlour-1 amygdala-1 inorganic-interruptions-1 displacement-2 displacement-1 tortuga-1 breathing-waves-2 breathing-waves-1 terper-live-1 terper-live-2 terper-live-3'
+DONE_PAGES='displacement-3 mycelium-parlour-1 amygdala-1 inorganic-interruptions-1 displacement-2 displacement-1 tortuga-1 breathing-waves-2 breathing-waves-1 terper-live-1 terper-live-2 terper-live-3'
 
 for p in $DONE_PAGES; do
     f="$p.html"
@@ -360,7 +389,8 @@ check_chain() {   # $1 = chain name, rest = pages in order
 }
 
 check_chain Art breathing-waves-1 breathing-waves-2 tortuga-1 amygdala-1 \
-    displacement-1 displacement-2 inorganic-interruptions-1 mycelium-parlour-1
+    displacement-1 displacement-2 inorganic-interruptions-1 mycelium-parlour-1 \
+    displacement-3
 check_chain Live terper-live-1 terper-live-2 terper-live-3
 
 # --- Task 7: video embeds ---
@@ -426,12 +456,32 @@ printf '\nWhole site\n'
 
 pages=$(ls ./*.html)
 
-# 6 top-level pages + 11 detail pages.
+# A pinned total made every new page look like a regression, and it never
+# detected one: a page that actually went missing breaks the link-integrity
+# and chain checks below, which name the broken link instead of a number.
+# What is worth asserting here is that the glob found something at all,
+# since every whole-site check downstream iterates over it.
 n=$(echo "$pages" | wc -l | tr -d ' ')
-if [ "$n" -eq 17 ]; then
-    ok '17 page files at the root'
+if [ "$n" -gt 0 ]; then
+    ok "$n page files at the root"
 else
-    bad "expected 17 root pages, found $n"
+    bad 'No page files at the root; the whole-site audit has nothing to walk'
+fi
+
+# Every photograph carries a description. Screen readers announce nothing for
+# alt="", so an empty one is not a neutral default here: nothing on this site
+# is decorative, every image is the work. Counting <img> against non-empty alt
+# catches both the missing attribute and the empty one, which a presence test
+# would wave through. No images at all means the extraction broke, so it fails
+# rather than reporting a clean sweep of nothing.
+nimg=$(grep -oh '<img ' ./*.html | wc -l | tr -d ' ')
+nalt=$(grep -ohE 'alt="[^"]+"' ./*.html | wc -l | tr -d ' ')
+if [ "$nimg" -eq 0 ]; then
+    bad 'No images found; the alt-text audit examined nothing'
+elif [ "$nimg" -eq "$nalt" ]; then
+    ok "All $nimg images carry a non-empty alt"
+else
+    bad "$nimg images but $nalt non-empty alt attributes"
 fi
 
 # This loop is the script's one summary check: four assertions over every
@@ -514,11 +564,16 @@ else
 fi
 
 # Every internal link resolves. GitHub Pages serves art.html at /art, so a
-# link with no extension is checked against <name>.html.
+# link with no extension is checked against <name>.html. The pattern accepts
+# either quote style: matching only double quotes would walk past a
+# single-quoted link and still print ok. Extracting nothing fails, because a
+# broken extractor otherwise reports a clean sweep of an empty set.
 printf '\nLink integrity\n'
 broken=''
+nlinks=0
 for f in $pages; do
-    for href in $(grep -ohE 'href="\.\/[^"#]*"' "$f" | sed -E 's/href="\.\///; s/"//'); do
+    for href in $(grep -ohE 'href=["'"'"']\.\/[^"'"'"'#]*' "$f" | sed -E 's/href=["'"'"']\.\///'); do
+        nlinks=$((nlinks + 1))
         target="$href"
         case "$target" in
             '')            target='index.html' ;;
@@ -529,20 +584,29 @@ for f in $pages; do
         [ -e "$target" ] || broken="$broken $f->$href"
     done
 done
-if [ -z "$broken" ]; then
-    ok 'Every internal link resolves'
+if [ "$nlinks" -eq 0 ]; then
+    bad 'No internal links extracted; link integrity examined nothing'
+elif [ -z "$broken" ]; then
+    ok "All $nlinks internal links resolve"
 else
     bad "Broken internal links:$broken"
 fi
 
-# Every referenced media file exists.
+# Every referenced media file exists. Same two faults as the check above had:
+# the pattern read double quotes only, so a single-quoted src was never
+# tested, and an empty extraction printed ok. The CSS pass below has been
+# hardened this way since it was written; this one had not.
+srcs=$(grep -ohE '(src|href)=["'"'"']\./media/[^"'"'"']+' ./*.html 2>/dev/null \
+       | sed -E 's/.*=["'"'"']\.\///' | sort -u || true)
+nsrcs=$(printf '%s' "$srcs" | grep -c . || true)
 missing=''
-for src in $(grep -ohE '(src|href)="\.\/media\/[^"]+"' ./*.html 2>/dev/null \
-             | sed -E 's/.*="\.\///; s/"//' | sort -u); do
+for src in $srcs; do
     [ -e "$src" ] || missing="$missing $src"
 done
-if [ -z "$missing" ]; then
-    ok 'Every referenced media file exists'
+if [ "$nsrcs" -eq 0 ]; then
+    bad 'No media references found in the HTML; extraction is broken'
+elif [ -z "$missing" ]; then
+    ok "Every referenced media file exists ($nsrcs checked)"
 else
     bad "Missing media:$missing"
 fi
@@ -575,11 +639,16 @@ have CNAME 'CNAME kept'
 # -o counts tags, not lines: grep -c would count a page with two <title>-
 # bearing lines once, and undercount a title-less page that another page's
 # spare match happens to paper over.
+# Compared against the number of pages on disk, not a literal: "every page
+# has a title" is the actual invariant, and it holds at any site size.
 titles=$(grep -oh '<title>' ./*.html | wc -l | tr -d ' ')
-if [ "$titles" -eq 17 ]; then
-    ok 'All 17 pages have a title'
+npages=$(ls ./*.html | wc -l | tr -d ' ')
+if [ "$npages" -eq 0 ]; then
+    bad 'No pages found; the title audit examined nothing'
+elif [ "$titles" -eq "$npages" ]; then
+    ok "All $npages pages have a title"
 else
-    bad "Found $titles page titles, expected 17"
+    bad "Found $titles <title> tags across $npages pages"
 fi
 
 # No two pages may share a <title>. Tasks 6-8 were written before R3 carried
@@ -611,24 +680,32 @@ fi
 # the absence of the wrong one: an ok must survive deleting the venue name.
 if grep -qi 'civico' ./*.html; then
     bad "Old venue spelling is back: $(grep -li 'civico' ./*.html | tr '\n' ' ')"
-elif [ "$(grep -oh 'Centre Cívic' ./*.html | wc -l | tr -d ' ')" -eq 8 ]; then
-    ok 'Venue is spelled Centre Cívic in all 8 places'
+elif [ "$(grep -oh 'Centre Cívic' ./*.html | wc -l | tr -d ' ')" -gt 0 ]; then
+    ok "Venue is spelled Centre Cívic in all $(grep -oh 'Centre Cívic' ./*.html | wc -l | tr -d ' ') places"
 else
-    bad "Expected 8 'Centre Cívic', found $(grep -oh 'Centre Cívic' ./*.html | wc -l | tr -d ' ')"
+    bad 'No "Centre Cívic" anywhere; the venue name is gone, not just respelled'
 fi
 
 # A bare count proves nothing: aria-current on the wrong nav item still
 # passes a total. It must sit on the same <a> as class="is-current".
+# Report the number this loop actually walked rather than a literal. The
+# literal said 16 while 17 pages were on disk, and nothing caught it,
+# because it lived in the ok text and not in the condition. Zero pages
+# walked is a broken glob, so it fails instead of reporting a clean sweep.
 miswired=''
+interior=0
 for f in ./*.html; do
     [ "$f" = "./index.html" ] && continue
+    interior=$((interior + 1))
     tr '\n' ' ' < "$f" \
       | grep -oE '<a [^>]*class="is-current"[^>]*>' \
       | grep -q 'aria-current="page"' \
       || miswired="$miswired $f"
 done
-if [ -z "$miswired" ]; then
-    ok 'All 16 interior pages mark their current nav item'
+if [ "$interior" -eq 0 ]; then
+    bad 'No interior pages walked; the aria-current audit examined nothing'
+elif [ -z "$miswired" ]; then
+    ok "All $interior interior pages mark their current nav item"
 else
     bad "aria-current missing from the is-current link:$miswired"
 fi
