@@ -243,13 +243,6 @@ body.splash {
     color: var(--ink);
 }
 
-.poster {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-bottom: 56px;
-}
-
 .grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -301,6 +294,72 @@ body.splash {
 
 .tile:hover .cap-name {
     color: var(--accent);
+}
+
+/* Live keeps past show posters below the show tiles. Four to a row, so a
+   poster sits at a quarter of the page width, smaller than a show tile. */
+.poster-archive {
+    margin-top: 90px;
+    padding-top: 30px;
+    border-top: 1px solid var(--hair);
+}
+
+.section-title {
+    font-family: var(--face-display);
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 30px;
+}
+
+.poster-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gutter);
+    align-items: start;
+}
+
+.poster-grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: opacity 0.22s ease;
+}
+
+.poster-grid a:hover img {
+    opacity: 0.72;
+}
+
+/* Stand-ins for photos and video not yet supplied. Each one also carries
+   class="placeholder", so `grep -l placeholder ./*.html` lists the pages
+   still waiting on material. */
+.tile-placeholder,
+.media-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--hair);
+    font-family: var(--face-display);
+    font-weight: 300;
+    font-size: 10px;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+    color: var(--dim);
+    transition: border-color 0.22s ease;
+}
+
+.tile-placeholder {
+    aspect-ratio: 1 / 1;
+}
+
+.media-placeholder {
+    aspect-ratio: 16 / 9;
+}
+
+.tile:hover .tile-placeholder {
+    border-color: var(--accent);
 }
 
 /* --- detail pages ------------------------------------------------------- */
@@ -422,6 +481,17 @@ body.splash {
     color: var(--dim);
 }
 
+/* A photo credit in the details row links to the photographer's profile.
+   Same treatment as links in the notes, so it reads as a link. */
+.detail-item a {
+    color: var(--accent);
+    border-bottom: 1px solid var(--hair);
+}
+
+.detail-item a:hover {
+    border-bottom-color: var(--accent);
+}
+
 .project-nav {
     display: flex;
     justify-content: space-between;
@@ -465,12 +535,17 @@ body.splash {
     color: var(--ink);
 }
 
-.prose a {
+/* Detail-page descriptions share this link style. Without it, the global
+   `a { color: inherit }` left their credit and cross-page links looking
+   like plain text. */
+.prose a,
+.project-description a {
     color: var(--accent);
     border-bottom: 1px solid var(--hair);
 }
 
-.prose a:hover {
+.prose a:hover,
+.project-description a:hover {
     border-bottom-color: var(--accent);
 }
 
@@ -568,6 +643,10 @@ body.splash {
         grid-template-columns: repeat(2, 1fr);
     }
 
+    .poster-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
     .bio-grid {
         grid-template-columns: 1fr;
         gap: 40px;
@@ -577,6 +656,10 @@ body.splash {
 @media (max-width: 700px) {
     .grid {
         grid-template-columns: 1fr;
+    }
+
+    .poster-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .media-grid.double {

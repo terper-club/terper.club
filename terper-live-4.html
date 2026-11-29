@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terper (Live), Les Nits de Tyrika — Terper Club</title>
+    <link rel="stylesheet" href="./css/terper.css">
+</head>
+<body>
+<div class="wrapper">
+
+    <header class="site-head">
+        <a class="logo-link" href="./"><span class="logo">Terper</span></a>
+        <nav class="nav-h">
+            <a href="./art">Art</a>
+            <a href="./live" class="is-current" aria-current="page">Live</a>
+            <a href="./releases">Releases</a>
+            <a href="./bio">Bio</a>
+            <a href="./contact">Contact</a>
+        </nav>
+    </header>
+
+    <div class="project-header">
+        <h1 class="project-title">Terper (Live)</h1>
+        <p class="project-subtitle">Les Nits de Tyrika</p>
+        <div class="project-description">
+            <p>Festival d'avantguardes experimentals<br>
+            Art digital, sonor i visual<br>
+            &amp; cultura ibera ancestral</p>
+        </div>
+    </div>
+
+    <div class="media-section">
+        <div class="media-grid double">
+            <div class="media-item">
+                <video autoplay loop muted playsinline poster="./media/terper_live_202609_loop-1-still.jpg" aria-label="A crouching performer in drifting smoke as the light shifts from blue through green and orange to red">
+                    <source src="./media/terper_live_202609_loop-1.webm" type="video/webm">
+                    <source src="./media/terper_live_202609_loop-1.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="media-item">
+                <video autoplay loop muted playsinline poster="./media/terper_live_202609_loop-2-still.jpg" aria-label="A performer on a rug under strobing red light, opening on near darkness">
+                    <source src="./media/terper_live_202609_loop-2.webm" type="video/webm">
+                    <source src="./media/terper_live_202609_loop-2.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <div class="media-section">
+        <div class="media-grid double">
+            <div class="media-item">
+                <img src="./media/terper_live_202609_poster-1.jpg" alt="Les Nits de Tyrika poster for Terper: Dissabte 26 de setembre, 00.30h, Electrònica / Veu / Poesía, in pink type over a black-and-white photograph of two figures crossed by a wireframe globe" loading="lazy">
+            </div>
+            <div class="media-item">
+                <img src="./media/terper_live_202609-1.jpg" alt="A performer in a black lace mask, puffed sleeves and long gloves stands on rugs beside an old suitcase, lit green, while a second performer works at a draped table of equipment before a pink and blue projection" loading="lazy">
+            </div>
+        </div>
+    </div>
+
+    <div class="project-details">
+        <div class="details-grid">
+            <div class="detail-item">
+                <h4>Year</h4>
+                <p>2026</p>
+            </div>
+            <div class="detail-item">
+                <h4>Medium</h4>
+                <p>Live performance with headpieces, drum machine, synthesizer, vocal pedal, contact mic, LEDs</p>
+            </div>
+            <div class="detail-item">
+                <h4>Location</h4>
+                <p>Moleta del Remei, Alcanar</p>
+            </div>
+            <div class="detail-item">
+                <h4>Duration</h4>
+                <p>30 minutes</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="project-nav">
+        <div>
+            <div class="nav-label">Previous</div>
+            <a href="./terper-live-3">← Terper (Live), Sala Taro</a>
+        </div>
+        <div>
+            <div class="nav-label">Next</div>
+            <a href="./terper-live-5">Terper (Live), Freedonia →</a>
+        </div>
+    </div>
+
+    <footer class="site-foot">
+        <nav class="foot-links">
+            <a href="https://www.instagram.com/terper.club" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.youtube.com/@TERPERCLUB" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://terper.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>
+            <a href="https://soundcloud.com/terperclub" target="_blank" rel="noopener">SoundCloud</a>
+        </nav>
+        <p>&copy; 2026 Terper Club</p>
+    </footer>
+
+</div>
+
+<script>
+// CSS cannot pause a video. Honour the OS reduced-motion setting.
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(function (v) {
+        v.removeAttribute('autoplay');
+        v.pause();
+    });
+}
+</script>
+
+</body>
+</html>

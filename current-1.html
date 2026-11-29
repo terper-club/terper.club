@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Current, Espronceda — Terper Club</title>
+    <link rel="stylesheet" href="./css/terper.css">
+</head>
+<body>
+<div class="wrapper">
+
+    <header class="site-head">
+        <a class="logo-link" href="./"><span class="logo">Terper</span></a>
+        <nav class="nav-h">
+            <a href="./art" class="is-current" aria-current="page">Art</a>
+            <a href="./live">Live</a>
+            <a href="./releases">Releases</a>
+            <a href="./bio">Bio</a>
+            <a href="./contact">Contact</a>
+        </nav>
+    </header>
+
+    <div class="project-header">
+        <h1 class="project-title">Current</h1>
+        <p class="project-subtitle">Espronceda, Center for Art &amp; Culture</p>
+        <div class="project-description">
+            <p>A luminous marine-cosmic organism: a suspended sculptural installation combining textiles, sound-reactive LEDs and projection mapping.</p>
+
+            <p>The sculpture is made from reflective up-cycled fabrics and layered forms inspired by marine life, creating an entity that feels somewhere between an ocean organism and a cosmic constellation.</p>
+
+            <p>LEDs illuminate the structure from within, responding to sound and creating shifting patterns of light across the materials. The reflective fabrics catch and diffuse the light, giving the sculpture a sense of movement and life.</p>
+
+            <p>Beneath the installation, a shallow pool of water reflects the sculpture and amplifies its light. Projection mapping onto the water creates the impression of ocean currents.</p>
+
+            <p>This installation brings together two worlds: the depths of the ocean and the vastness of outer space. Through light, sound, textiles and reflection, it creates an immersive environment where marine ecosystems and cosmic landscapes merge into a single, living entity.</p>
+
+            <p>Concept and textile: Paola Idrontino and Kristina Miltcheva<br>
+            LED programming: Ryan DMT<br>
+            Music and video: Terper<br>
+            Projection mapping: Kris Pilcher</p>
+        </div>
+    </div>
+
+    <div class="media-section">
+        <div class="media-grid double">
+            <div class="media-item">
+                <video autoplay loop muted playsinline poster="./media/current_loop-1-still.jpg" aria-label="Hanging textile forms lit by shifting cyan, green and pink projections">
+                    <source src="./media/current_loop-1.webm" type="video/webm">
+                    <source src="./media/current_loop-1.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="media-item">
+                <video autoplay loop muted playsinline poster="./media/current_loop-2-still.jpg" aria-label="The suspended sculpture lit orange above a projected water pattern, then its shadow on the floor as a spotlight sweeps across">
+                    <source src="./media/current_loop-2.webm" type="video/webm">
+                    <source src="./media/current_loop-2.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+    </div>
+
+    <div class="media-section">
+        <div class="media-grid single">
+            <div class="media-item">
+                <iframe src="https://www.youtube.com/embed/iFLWEa9E8xE"
+                        title="Current, Espronceda"
+                        loading="lazy" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div class="project-details">
+        <div class="details-grid">
+            <div class="detail-item">
+                <h4>Year</h4>
+                <p>2026</p>
+            </div>
+            <div class="detail-item">
+                <h4>Medium</h4>
+                <p>Suspended textile sculpture, sound-reactive LEDs, projection mapping, water</p>
+            </div>
+            <div class="detail-item">
+                <h4>Location</h4>
+                <p>Espronceda, Barcelona</p>
+            </div>
+            <div class="detail-item">
+                <h4>Duration</h4>
+                <p>15 minutes (loop)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="project-nav">
+        <div>
+            <div class="nav-label">Previous</div>
+            <a href="./displacement-3">← Displacement, Eufònic Festival</a>
+        </div>
+        <div>
+            <div class="nav-label">Next</div>
+            <a href="./hidden-places-1">Hidden Places, Konvent Zero →</a>
+        </div>
+    </div>
+
+    <footer class="site-foot">
+        <nav class="foot-links">
+            <a href="https://www.instagram.com/terper.club" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.youtube.com/@TERPERCLUB" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://terper.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>
+            <a href="https://soundcloud.com/terperclub" target="_blank" rel="noopener">SoundCloud</a>
+        </nav>
+        <p>&copy; 2026 Terper Club</p>
+    </footer>
+
+</div>
+
+<script>
+// CSS cannot pause a video. Honour the OS reduced-motion setting.
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(function (v) {
+        v.removeAttribute('autoplay');
+        v.pause();
+    });
+}
+</script>
+
+</body>
+</html>

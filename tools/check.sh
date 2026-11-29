@@ -186,10 +186,26 @@ else
     bad "Off-site tile: $(printf '%s' "$offsite" | head -1)"
 fi
 
-if [ -s live.html ] && grep -q 'terper_dates_late2026.jpg' live.html; then
-    ok 'Live page leads with the dates poster'
+# Live lists its shows first and keeps past posters in an archive below
+# them. Compare line numbers instead of testing presence, so moving the
+# archive back above the tiles fails. An archive with no <img> in it is an
+# empty extraction or a lost poster, and fails rather than passing on nothing.
+if [ -s live.html ]; then
+    first_tile=$(grep -n 'class="tile"' live.html | head -1 | cut -d: -f1)
+    archive=$(grep -n 'class="poster-archive"' live.html | head -1 | cut -d: -f1)
+    nposters=$(awk '/class="poster-archive"/{f=1} f; /<\/section>/{f=0}' live.html \
+               | grep -o '<img ' | wc -l | tr -d ' ')
+    if [ -z "$first_tile" ] || [ -z "$archive" ]; then
+        bad 'Live page is missing its show tiles or its poster archive'
+    elif [ "$archive" -lt "$first_tile" ]; then
+        bad 'Live page puts the poster archive above the show tiles'
+    elif [ "$nposters" -eq 0 ]; then
+        bad 'Live poster archive holds no posters, or extraction is broken'
+    else
+        ok "Live page lists shows first, then $nposters poster(s) in the archive"
+    fi
 else
-    bad 'Live page is missing the dates poster'
+    bad 'live.html missing or empty; poster archive not checked'
 fi
 
 for page in art live; do
@@ -270,11 +286,11 @@ fi
 # --- Task 6: detail pages ---
 printf '\nDetail pages\n'
 
-ART_PAGES='displacement-3 mycelium-parlour-1 inorganic-interruptions-1 displacement-2 displacement-1 amygdala-1 tortuga-1 breathing-waves-2 breathing-waves-1'
-LIVE_PAGES='terper-live-3 terper-live-2 terper-live-1'
+ART_PAGES='hidden-places-1 current-1 displacement-3 mycelium-parlour-1 inorganic-interruptions-1 displacement-2 displacement-1 amygdala-1 tortuga-1 breathing-waves-2 breathing-waves-1'
+LIVE_PAGES='terper-live-7 terper-live-6 terper-live-5 terper-live-4 terper-live-3 terper-live-2 terper-live-1'
 
 # done_pages lists the pages converted so far; extend it in Tasks 7, 8 and 9.
-DONE_PAGES='displacement-3 mycelium-parlour-1 amygdala-1 inorganic-interruptions-1 displacement-2 displacement-1 tortuga-1 breathing-waves-2 breathing-waves-1 terper-live-1 terper-live-2 terper-live-3'
+DONE_PAGES='displacement-3 mycelium-parlour-1 amygdala-1 inorganic-interruptions-1 displacement-2 displacement-1 tortuga-1 breathing-waves-2 breathing-waves-1 terper-live-1 terper-live-2 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7 hidden-places-1 current-1'
 
 for p in $DONE_PAGES; do
     f="$p.html"
@@ -390,13 +406,13 @@ check_chain() {   # $1 = chain name, rest = pages in order
 
 check_chain Art breathing-waves-1 breathing-waves-2 tortuga-1 amygdala-1 \
     displacement-1 displacement-2 inorganic-interruptions-1 mycelium-parlour-1 \
-    displacement-3
-check_chain Live terper-live-1 terper-live-2 terper-live-3
+    displacement-3 current-1 hidden-places-1
+check_chain Live terper-live-1 terper-live-2 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7
 
 # --- Task 7: video embeds ---
 printf '\nVideo embeds\n'
 
-EMBED_PAGES='terper-live-1 terper-live-2 terper-live-3 tortuga-1 inorganic-interruptions-1 amygdala-1'
+EMBED_PAGES='terper-live-1 terper-live-2 terper-live-3 tortuga-1 inorganic-interruptions-1 amygdala-1 current-1'
 
 # embed_done lists the embed pages converted so far; extend it in Task 8.
 EMBED_DONE=$EMBED_PAGES
@@ -449,6 +465,50 @@ if [ -s terper-live-3.html ]; then
             bad "terper-live-3 video lost $attr"
         fi
     done
+fi
+
+# The check above names one page. This one walks every <video> on the site,
+# so a new clip is covered the day it lands. The site has two kinds:
+#   - silent loops (autoplay): they keep loop, muted and playsinline, which
+#     iOS needs to start them inline on its own, and their page carries the
+#     reduced-motion pause;
+#   - films with sound (no autoplay, since browsers block audible autoplay):
+#     they keep controls, or nobody can start them, and playsinline.
+# Dropping autoplay from a loop therefore fails too: the tag becomes a film
+# with no controls. Finding no <video> at all fails, because terper-live-3
+# alone carries one; an empty walk would report a clean sweep of nothing.
+has_attr() { grep -qE "[[:space:]]$1([[:space:]]|>|=)"; }
+nvid=0; nloop=0; badvid=''; nomotion=''
+for f in ./*.html; do
+    vids=$(tr '\n' ' ' < "$f" | grep -oE '<video[^>]*>' || true)
+    [ -z "$vids" ] && continue
+    while IFS= read -r v; do
+        nvid=$((nvid + 1))
+        if printf '%s' "$v" | has_attr autoplay; then
+            nloop=$((nloop + 1))
+            for attr in loop muted playsinline; do
+                printf '%s' "$v" | has_attr "$attr" || badvid="$badvid $f:$attr"
+            done
+            if ! grep -q 'prefers-reduced-motion' "$f"; then
+                case " $nomotion " in *" $f "*) ;; *) nomotion="$nomotion $f" ;; esac
+            fi
+        else
+            for attr in controls playsinline; do
+                printf '%s' "$v" | has_attr "$attr" || badvid="$badvid $f:$attr"
+            done
+        fi
+    done <<EOF
+$vids
+EOF
+done
+if [ "$nvid" -eq 0 ]; then
+    bad 'No <video> tags found; the video audit examined nothing'
+elif [ -n "$badvid" ]; then
+    bad "Video missing a required attribute:$badvid"
+elif [ -n "$nomotion" ]; then
+    bad "Page autoplays video without the reduced-motion pause:$nomotion"
+else
+    ok "All $nvid videos play inline ($nloop silent loops that pause for reduced motion, $((nvid - nloop)) with sound and controls)"
 fi
 
 # --- Task 10: whole-site invariants ---
@@ -555,12 +615,12 @@ else
     bad "Remote @import in CSS: $(printf '%s' "$cssimport" | head -1)"
 fi
 
-# Exactly six YouTube embeds, no more and no fewer.
+# Exactly seven YouTube embeds, no more and no fewer.
 embeds=$(grep -o 'youtube.com/embed/' ./*.html | wc -l | tr -d ' ')
-if [ "$embeds" -eq 6 ]; then
-    ok 'Exactly 6 YouTube embeds'
+if [ "$embeds" -eq 7 ]; then
+    ok 'Exactly 7 YouTube embeds'
 else
-    bad "Found $embeds YouTube embeds, expected 6"
+    bad "Found $embeds YouTube embeds, expected 7"
 fi
 
 # Every internal link resolves. GitHub Pages serves art.html at /art, so a
@@ -595,8 +655,10 @@ fi
 # Every referenced media file exists. Same two faults as the check above had:
 # the pattern read double quotes only, so a single-quoted src was never
 # tested, and an empty extraction printed ok. The CSS pass below has been
-# hardened this way since it was written; this one had not.
-srcs=$(grep -ohE '(src|href)=["'"'"']\./media/[^"'"'"']+' ./*.html 2>/dev/null \
+# hardened this way since it was written; this one had not. A <video>'s
+# poster= still is read too: it is what a visitor sees when autoplay is
+# blocked or reduced motion pauses the clip, so a missing one is a blank box.
+srcs=$(grep -ohE '(src|href|poster)=["'"'"']\./media/[^"'"'"']+' ./*.html 2>/dev/null \
        | sed -E 's/.*=["'"'"']\.\///' | sort -u || true)
 nsrcs=$(printf '%s' "$srcs" | grep -c . || true)
 missing=''
