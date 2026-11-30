@@ -287,10 +287,10 @@ fi
 printf '\nDetail pages\n'
 
 ART_PAGES='hidden-places-1 current-1 displacement-3 mycelium-parlour-1 inorganic-interruptions-1 displacement-2 displacement-1 amygdala-1 tortuga-1 breathing-waves-2 breathing-waves-1'
-LIVE_PAGES='terper-live-7 terper-live-6 terper-live-5 terper-live-4 terper-live-3 terper-live-2 terper-live-1'
+LIVE_PAGES='terper-live-7 terper-live-6 terper-live-5 terper-live-4 terper-live-3 terper-live-8 terper-live-2 terper-live-1'
 
 # done_pages lists the pages converted so far; extend it in Tasks 7, 8 and 9.
-DONE_PAGES='displacement-3 mycelium-parlour-1 amygdala-1 inorganic-interruptions-1 displacement-2 displacement-1 tortuga-1 breathing-waves-2 breathing-waves-1 terper-live-1 terper-live-2 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7 hidden-places-1 current-1'
+DONE_PAGES='displacement-3 mycelium-parlour-1 amygdala-1 inorganic-interruptions-1 displacement-2 displacement-1 tortuga-1 breathing-waves-2 breathing-waves-1 terper-live-1 terper-live-2 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7 terper-live-8 hidden-places-1 current-1'
 
 for p in $DONE_PAGES; do
     f="$p.html"
@@ -407,7 +407,7 @@ check_chain() {   # $1 = chain name, rest = pages in order
 check_chain Art breathing-waves-1 breathing-waves-2 tortuga-1 amygdala-1 \
     displacement-1 displacement-2 inorganic-interruptions-1 mycelium-parlour-1 \
     displacement-3 current-1 hidden-places-1
-check_chain Live terper-live-1 terper-live-2 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7
+check_chain Live terper-live-1 terper-live-2 terper-live-8 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7
 
 # --- Task 7: video embeds ---
 printf '\nVideo embeds\n'
@@ -770,6 +770,48 @@ elif [ -z "$miswired" ]; then
     ok "All $interior interior pages mark their current nav item"
 else
     bad "aria-current missing from the is-current link:$miswired"
+fi
+
+# --- Link previews ---
+# WhatsApp, Telegram and other apps build a link's preview card from the
+# page's og: tags, and show nothing when they are missing, which is how the
+# site looked until November 2026. Walk every page rather than naming them,
+# so a new page without a card fails. The og:url must name the page itself
+# (a copied header would otherwise point every share at the wrong page), and
+# the og:image must be a file under https://terper.club/media/ that exists
+# here. 300 KB is the size commonly cited for WhatsApp previews, not a
+# documented limit; over it, previews have been reported to drop the image.
+printf '\nLink previews\n'
+nocard=''; badurl=''; noimg=''; bigimg=''; ncard=0
+for f in ./*.html; do
+    p=$(basename "$f" .html)
+    ncard=$((ncard + 1))
+    for prop in og:title og:description og:url og:image; do
+        grep -qE "property=\"$prop\" content=\"[^\"]+\"" "$f" || nocard="$nocard $p:$prop"
+    done
+    want="https://terper.club/$p"
+    [ "$p" = index ] && want='https://terper.club/'
+    grep -q "property=\"og:url\" content=\"$want\"" "$f" || badurl="$badurl $p"
+    img=$(grep -o 'property="og:image" content="https://terper\.club/media/[^"]*"' "$f" \
+          | sed -E 's|.*content="https://terper\.club/||; s|"$||' | head -1)
+    if [ -z "$img" ] || [ ! -s "$img" ]; then
+        noimg="$noimg $p"
+    elif [ "$(wc -c < "$img" | tr -d ' ')" -gt 300000 ]; then
+        bigimg="$bigimg $p"
+    fi
+done
+if [ "$ncard" -eq 0 ]; then
+    bad 'No pages walked; the link-preview audit examined nothing'
+elif [ -n "$nocard" ]; then
+    bad "Pages missing link-preview tags:$nocard"
+elif [ -n "$badurl" ]; then
+    bad "og:url does not name its own page:$badurl"
+elif [ -n "$noimg" ]; then
+    bad "og:image missing, off-site or not on disk:$noimg"
+elif [ -n "$bigimg" ]; then
+    bad "og:image over 300 KB:$bigimg"
+else
+    ok "All $ncard pages carry a link-preview card with an image under 300 KB"
 fi
 
 printf '\n'

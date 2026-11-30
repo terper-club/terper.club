@@ -416,6 +416,13 @@ body.splash {
     grid-template-columns: 1fr 1fr;
 }
 
+/* Three portrait items in one row, for a show with two photos and a poster,
+   where a pair plus a lone poster would leave half a row empty. */
+.media-grid.triple {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+}
+
 .media-item img,
 .media-item video {
     display: block;
@@ -663,6 +670,10 @@ body.splash {
     }
 
     .media-grid.double {
+        grid-template-columns: 1fr;
+    }
+
+    .media-grid.triple {
         grid-template-columns: 1fr;
     }
 
