@@ -588,8 +588,9 @@ fi
 # own domain, appearing as a visible URL in a credit line on terper-live-1
 # and -2) and paolaidrontino.bandcamp.com (a collaborator credit on the same
 # two pages) are inherited links that predate the redesign, and both belong.
+# barcelonamodularsociety.bandcamp.com hosts the Vol 4 compilation on Releases.
 strays=$(grep -ohE 'https?://[a-zA-Z0-9.-]+' ./*.html | sort -u \
-    | grep -vE '^https://(www\.youtube\.com|youtube\.com|terper\.bandcamp\.com|paolaidrontino\.bandcamp\.com|soundcloud\.com|www\.instagram\.com|linktr\.ee|www\.papayapie\.com|ryandmt\.com|terper\.club)$' || true)
+    | grep -vE '^https://(www\.youtube\.com|youtube\.com|terper\.bandcamp\.com|barcelonamodularsociety\.bandcamp\.com|paolaidrontino\.bandcamp\.com|soundcloud\.com|www\.instagram\.com|linktr\.ee|www\.papayapie\.com|ryandmt\.com|terper\.club)$' || true)
 if [ -z "$strays" ]; then
     ok 'Every external host is on the allow list'
 else
