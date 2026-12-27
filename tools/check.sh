@@ -286,11 +286,11 @@ fi
 # --- Task 6: detail pages ---
 printf '\nDetail pages\n'
 
-ART_PAGES='hidden-places-1 current-1 displacement-3 mycelium-parlour-1 inorganic-interruptions-1 displacement-2 displacement-1 amygdala-1 tortuga-1 breathing-waves-2 breathing-waves-1'
+ART_PAGES='mycelium-parlour-2 hidden-places-1 current-1 displacement-3 mycelium-parlour-1 inorganic-interruptions-1 displacement-2 displacement-1 amygdala-1 tortuga-1 breathing-waves-2 breathing-waves-1'
 LIVE_PAGES='terper-live-7 terper-live-6 terper-live-5 terper-live-4 terper-live-3 terper-live-8 terper-live-2 terper-live-1'
 
 # done_pages lists the pages converted so far; extend it in Tasks 7, 8 and 9.
-DONE_PAGES='displacement-3 mycelium-parlour-1 amygdala-1 inorganic-interruptions-1 displacement-2 displacement-1 tortuga-1 breathing-waves-2 breathing-waves-1 terper-live-1 terper-live-2 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7 terper-live-8 hidden-places-1 current-1'
+DONE_PAGES='displacement-3 mycelium-parlour-1 amygdala-1 inorganic-interruptions-1 displacement-2 displacement-1 tortuga-1 breathing-waves-2 breathing-waves-1 terper-live-1 terper-live-2 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7 terper-live-8 hidden-places-1 current-1 mycelium-parlour-2'
 
 for p in $DONE_PAGES; do
     f="$p.html"
@@ -406,7 +406,7 @@ check_chain() {   # $1 = chain name, rest = pages in order
 
 check_chain Art breathing-waves-1 breathing-waves-2 tortuga-1 amygdala-1 \
     displacement-1 displacement-2 inorganic-interruptions-1 mycelium-parlour-1 \
-    displacement-3 current-1 hidden-places-1
+    displacement-3 current-1 hidden-places-1 mycelium-parlour-2
 check_chain Live terper-live-1 terper-live-2 terper-live-8 terper-live-3 terper-live-4 terper-live-5 terper-live-6 terper-live-7
 
 # --- Task 7: video embeds ---
